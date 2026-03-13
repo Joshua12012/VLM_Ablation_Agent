@@ -1,0 +1,791 @@
+{
+  "method": "unified_multi_analysis",
+  "reports_used": [
+    "kl",
+    "js",
+    "renyi",
+    "conductance",
+    "sparsity"
+  ],
+  "require_all_safe": true,
+  "total_layers_scored": 24,
+  "compress_count": 0,
+  "keep_count": 24,
+  "deceptive_layers": [
+    "model.text_model.layers.1.self_attn.q_proj",
+    "model.text_model.layers.2.self_attn.q_proj"
+  ],
+  "compress_layers": [],
+  "keep_layers": [
+    "model.text_model.layers.0.mlp.down_proj",
+    "model.text_model.layers.0.mlp.gate_proj",
+    "model.text_model.layers.0.mlp.up_proj",
+    "model.text_model.layers.0.self_attn.k_proj",
+    "model.text_model.layers.0.self_attn.o_proj",
+    "model.text_model.layers.0.self_attn.q_proj",
+    "model.text_model.layers.0.self_attn.v_proj",
+    "model.text_model.layers.1.mlp.down_proj",
+    "model.text_model.layers.1.mlp.gate_proj",
+    "model.text_model.layers.1.mlp.up_proj",
+    "model.text_model.layers.1.self_attn.k_proj",
+    "model.text_model.layers.1.self_attn.o_proj",
+    "model.text_model.layers.1.self_attn.q_proj",
+    "model.text_model.layers.1.self_attn.v_proj",
+    "model.text_model.layers.2.mlp.down_proj",
+    "model.text_model.layers.2.mlp.gate_proj",
+    "model.text_model.layers.2.mlp.up_proj",
+    "model.text_model.layers.2.self_attn.k_proj",
+    "model.text_model.layers.2.self_attn.o_proj",
+    "model.text_model.layers.2.self_attn.q_proj",
+    "model.text_model.layers.2.self_attn.v_proj",
+    "model.text_model.layers.3.self_attn.k_proj",
+    "model.text_model.layers.3.self_attn.q_proj",
+    "model.text_model.layers.3.self_attn.v_proj"
+  ],
+  "layer_details": {
+    "model.text_model.layers.0.mlp.down_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 7.7e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.908023,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 0.032539,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 4.76771142,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.0.mlp.gate_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 3.9e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.999823,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 0.000126,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 2.51368803,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.0.mlp.up_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 5.3e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.67912,
+          "interpretation": "important",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 7e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 1.33243318,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.0.self_attn.k_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 0.000114,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.782943,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 2.2e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 6.1596006,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.0.self_attn.o_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 1e-06,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.970951,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 2.7e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 1.97715207,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.0.self_attn.q_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 2.9e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.505468,
+          "interpretation": "important",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 8e-06,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 6.68559509,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.0.self_attn.v_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 1.2e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.630572,
+          "interpretation": "important",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 1.4e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 0.72103992,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.1.mlp.down_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 6e-06,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.999992,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 3e-06,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 4.15707427,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.1.mlp.gate_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 1.7e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.999999,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 2.1e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 5.34986476,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.1.mlp.up_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 1.1e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.561827,
+          "interpretation": "important",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 3.4e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 2.47375526,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.1.self_attn.k_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 6.5e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.681453,
+          "interpretation": "important",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 0.0001,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 1.87733794,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.1.self_attn.o_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 2e-06,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.999545,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 1.9e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 3.7404078,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.1.self_attn.q_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "FP16",
+      "votes_safe": 2,
+      "total_votes": 5,
+      "deceptive_safety": true,
+      "analyses": {
+        "kl": {
+          "kl_bits": 1.2e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.874347,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 1.047731,
+          "deceptive_safety": true,
+          "recommended_min_bits": "FP16",
+          "vote": "risky_tails"
+        },
+        "conductance": {
+          "mean_abs_conductance": 1.87306432,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.1.self_attn.v_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 0.000111,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.742884,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 0.000101,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 1.02301187,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.2.mlp.down_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 3.6e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.495078,
+          "interpretation": "important",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 4.2e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 3.67697244,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.2.mlp.gate_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 7.2e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.808095,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 5.2e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 2.24379369,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.2.mlp.up_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 0.000197,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.999998,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 9.9e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 1.06286196,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.2.self_attn.k_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 2e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.693867,
+          "interpretation": "important",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 6.6e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 1.75599551,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.2.self_attn.o_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 1.6e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.571773,
+          "interpretation": "important",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 4e-06,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 2.422751,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.2.self_attn.q_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "FP16",
+      "votes_safe": 2,
+      "total_votes": 5,
+      "deceptive_safety": true,
+      "analyses": {
+        "kl": {
+          "kl_bits": 0.000111,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.683385,
+          "interpretation": "important",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 0.522691,
+          "deceptive_safety": true,
+          "recommended_min_bits": "FP16",
+          "vote": "risky_tails"
+        },
+        "conductance": {
+          "mean_abs_conductance": 1.61008041,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.2.self_attn.v_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 7.9e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.798091,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 0.000103,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 0.99736068,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.3.self_attn.k_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 1.1e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 1.0,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 0.000407,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 1.76129387,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.3.self_attn.q_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 2.3e-05,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.543264,
+          "interpretation": "important",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 9.4e-05,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 1.72647414,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    },
+    "model.text_model.layers.3.self_attn.v_proj": {
+      "recommendation": "KEEP",
+      "recommended_min_bits": "INT4",
+      "votes_safe": 3,
+      "total_votes": 5,
+      "deceptive_safety": false,
+      "analyses": {
+        "kl": {
+          "kl_bits": 0.000205,
+          "vote": "safe"
+        },
+        "js": {
+          "js_divergence": 0.840508,
+          "interpretation": "critical",
+          "vote": "critical"
+        },
+        "renyi": {
+          "renyi_alpha2": 0.0001,
+          "deceptive_safety": false,
+          "recommended_min_bits": "INT4",
+          "vote": "safe"
+        },
+        "conductance": {
+          "mean_abs_conductance": 0.97337472,
+          "vote": "important"
+        },
+        "sparsity": {
+          "vote": "safe"
+        }
+      }
+    }
+  }
+}

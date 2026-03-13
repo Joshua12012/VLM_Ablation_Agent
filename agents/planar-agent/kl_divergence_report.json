@@ -1,0 +1,302 @@
+{
+  "method": "kl_divergence_weight_distribution",
+  "unit": "bits",
+  "bits_threshold": 0.05,
+  "safe_count": 24,
+  "sensitive_count": 0,
+  "safe_layers": [
+    "model.text_model.layers.0.self_attn.q_proj",
+    "model.text_model.layers.0.self_attn.k_proj",
+    "model.text_model.layers.0.self_attn.v_proj",
+    "model.text_model.layers.0.self_attn.o_proj",
+    "model.text_model.layers.0.mlp.gate_proj",
+    "model.text_model.layers.0.mlp.up_proj",
+    "model.text_model.layers.0.mlp.down_proj",
+    "model.text_model.layers.1.self_attn.q_proj",
+    "model.text_model.layers.1.self_attn.k_proj",
+    "model.text_model.layers.1.self_attn.v_proj",
+    "model.text_model.layers.1.self_attn.o_proj",
+    "model.text_model.layers.1.mlp.gate_proj",
+    "model.text_model.layers.1.mlp.up_proj",
+    "model.text_model.layers.1.mlp.down_proj",
+    "model.text_model.layers.2.self_attn.q_proj",
+    "model.text_model.layers.2.self_attn.k_proj",
+    "model.text_model.layers.2.self_attn.v_proj",
+    "model.text_model.layers.2.self_attn.o_proj",
+    "model.text_model.layers.2.mlp.gate_proj",
+    "model.text_model.layers.2.mlp.up_proj",
+    "model.text_model.layers.2.mlp.down_proj",
+    "model.text_model.layers.3.self_attn.q_proj",
+    "model.text_model.layers.3.self_attn.k_proj",
+    "model.text_model.layers.3.self_attn.v_proj"
+  ],
+  "sensitive_layers": [],
+  "ranked_by_sensitivity": [
+    {
+      "layer": "model.text_model.layers.3.self_attn.v_proj",
+      "kl_bits": 0.000205,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.2.mlp.up_proj",
+      "kl_bits": 0.000197,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.0.self_attn.k_proj",
+      "kl_bits": 0.000114,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.1.self_attn.v_proj",
+      "kl_bits": 0.000111,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.2.self_attn.q_proj",
+      "kl_bits": 0.000111,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.2.self_attn.v_proj",
+      "kl_bits": 7.9e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.0.mlp.down_proj",
+      "kl_bits": 7.7e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.2.mlp.gate_proj",
+      "kl_bits": 7.2e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.1.self_attn.k_proj",
+      "kl_bits": 6.5e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.0.mlp.up_proj",
+      "kl_bits": 5.3e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.0.mlp.gate_proj",
+      "kl_bits": 3.9e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.2.mlp.down_proj",
+      "kl_bits": 3.6e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.0.self_attn.q_proj",
+      "kl_bits": 2.9e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.3.self_attn.q_proj",
+      "kl_bits": 2.3e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.2.self_attn.k_proj",
+      "kl_bits": 2e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.1.mlp.gate_proj",
+      "kl_bits": 1.7e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.2.self_attn.o_proj",
+      "kl_bits": 1.6e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.0.self_attn.v_proj",
+      "kl_bits": 1.2e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.1.self_attn.q_proj",
+      "kl_bits": 1.2e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.1.mlp.up_proj",
+      "kl_bits": 1.1e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.3.self_attn.k_proj",
+      "kl_bits": 1.1e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.1.mlp.down_proj",
+      "kl_bits": 6e-06,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.1.self_attn.o_proj",
+      "kl_bits": 2e-06,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    {
+      "layer": "model.text_model.layers.0.self_attn.o_proj",
+      "kl_bits": 1e-06,
+      "sensitive": false,
+      "threshold": 0.05
+    }
+  ],
+  "layers": {
+    "model.text_model.layers.0.self_attn.q_proj": {
+      "kl_bits": 2.9e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.0.self_attn.k_proj": {
+      "kl_bits": 0.000114,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.0.self_attn.v_proj": {
+      "kl_bits": 1.2e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.0.self_attn.o_proj": {
+      "kl_bits": 1e-06,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.0.mlp.gate_proj": {
+      "kl_bits": 3.9e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.0.mlp.up_proj": {
+      "kl_bits": 5.3e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.0.mlp.down_proj": {
+      "kl_bits": 7.7e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.1.self_attn.q_proj": {
+      "kl_bits": 1.2e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.1.self_attn.k_proj": {
+      "kl_bits": 6.5e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.1.self_attn.v_proj": {
+      "kl_bits": 0.000111,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.1.self_attn.o_proj": {
+      "kl_bits": 2e-06,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.1.mlp.gate_proj": {
+      "kl_bits": 1.7e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.1.mlp.up_proj": {
+      "kl_bits": 1.1e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.1.mlp.down_proj": {
+      "kl_bits": 6e-06,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.2.self_attn.q_proj": {
+      "kl_bits": 0.000111,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.2.self_attn.k_proj": {
+      "kl_bits": 2e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.2.self_attn.v_proj": {
+      "kl_bits": 7.9e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.2.self_attn.o_proj": {
+      "kl_bits": 1.6e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.2.mlp.gate_proj": {
+      "kl_bits": 7.2e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.2.mlp.up_proj": {
+      "kl_bits": 0.000197,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.2.mlp.down_proj": {
+      "kl_bits": 3.6e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.3.self_attn.q_proj": {
+      "kl_bits": 2.3e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.3.self_attn.k_proj": {
+      "kl_bits": 1.1e-05,
+      "sensitive": false,
+      "threshold": 0.05
+    },
+    "model.text_model.layers.3.self_attn.v_proj": {
+      "kl_bits": 0.000205,
+      "sensitive": false,
+      "threshold": 0.05
+    }
+  }
+}

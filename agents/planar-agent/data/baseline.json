@@ -1,0 +1,8 @@
+{
+  "bleu4": 0.2168,
+  "lat_mean_s": 2.537,
+  "lat_p95_s": 3.127,
+  "peak_vram_mb": 9511.4,
+  "bleu4_floor": 0.2103,
+  "lat_ceiling": 3.596
+}

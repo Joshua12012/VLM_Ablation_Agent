@@ -1,0 +1,355 @@
+{
+  "method": "js_divergence_weight_ablation",
+  "unit": "js_divergence [0,1]",
+  "js_threshold": 0.1,
+  "dispensable_count": 0,
+  "moderate_count": 0,
+  "important_count": 10,
+  "critical_count": 14,
+  "dispensable_layers": [],
+  "moderate_layers": [],
+  "important_layers": [
+    "model.text_model.layers.0.self_attn.q_proj",
+    "model.text_model.layers.0.self_attn.v_proj",
+    "model.text_model.layers.0.mlp.up_proj",
+    "model.text_model.layers.1.self_attn.k_proj",
+    "model.text_model.layers.1.mlp.up_proj",
+    "model.text_model.layers.2.self_attn.q_proj",
+    "model.text_model.layers.2.self_attn.k_proj",
+    "model.text_model.layers.2.self_attn.o_proj",
+    "model.text_model.layers.2.mlp.down_proj",
+    "model.text_model.layers.3.self_attn.q_proj"
+  ],
+  "critical_layers": [
+    "model.text_model.layers.0.self_attn.k_proj",
+    "model.text_model.layers.0.self_attn.o_proj",
+    "model.text_model.layers.0.mlp.gate_proj",
+    "model.text_model.layers.0.mlp.down_proj",
+    "model.text_model.layers.1.self_attn.q_proj",
+    "model.text_model.layers.1.self_attn.v_proj",
+    "model.text_model.layers.1.self_attn.o_proj",
+    "model.text_model.layers.1.mlp.gate_proj",
+    "model.text_model.layers.1.mlp.down_proj",
+    "model.text_model.layers.2.self_attn.v_proj",
+    "model.text_model.layers.2.mlp.gate_proj",
+    "model.text_model.layers.2.mlp.up_proj",
+    "model.text_model.layers.3.self_attn.k_proj",
+    "model.text_model.layers.3.self_attn.v_proj"
+  ],
+  "ranked_by_impact": [
+    {
+      "layer": "model.text_model.layers.3.self_attn.k_proj",
+      "js_divergence": 1.0,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.1.mlp.gate_proj",
+      "js_divergence": 0.999999,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.2.mlp.up_proj",
+      "js_divergence": 0.999998,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.1.mlp.down_proj",
+      "js_divergence": 0.999992,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.0.mlp.gate_proj",
+      "js_divergence": 0.999823,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.1.self_attn.o_proj",
+      "js_divergence": 0.999545,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.0.self_attn.o_proj",
+      "js_divergence": 0.970951,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.0.mlp.down_proj",
+      "js_divergence": 0.908023,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.1.self_attn.q_proj",
+      "js_divergence": 0.874347,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.3.self_attn.v_proj",
+      "js_divergence": 0.840508,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.2.mlp.gate_proj",
+      "js_divergence": 0.808095,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.2.self_attn.v_proj",
+      "js_divergence": 0.798091,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.0.self_attn.k_proj",
+      "js_divergence": 0.782943,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.1.self_attn.v_proj",
+      "js_divergence": 0.742884,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.2.self_attn.k_proj",
+      "js_divergence": 0.693867,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.2.self_attn.q_proj",
+      "js_divergence": 0.683385,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.1.self_attn.k_proj",
+      "js_divergence": 0.681453,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.0.mlp.up_proj",
+      "js_divergence": 0.67912,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.0.self_attn.v_proj",
+      "js_divergence": 0.630572,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.2.self_attn.o_proj",
+      "js_divergence": 0.571773,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.1.mlp.up_proj",
+      "js_divergence": 0.561827,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.3.self_attn.q_proj",
+      "js_divergence": 0.543264,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.0.self_attn.q_proj",
+      "js_divergence": 0.505468,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    {
+      "layer": "model.text_model.layers.2.mlp.down_proj",
+      "js_divergence": 0.495078,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    }
+  ],
+  "layers": {
+    "model.text_model.layers.0.self_attn.q_proj": {
+      "js_divergence": 0.505468,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.0.self_attn.k_proj": {
+      "js_divergence": 0.782943,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.0.self_attn.v_proj": {
+      "js_divergence": 0.630572,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.0.self_attn.o_proj": {
+      "js_divergence": 0.970951,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.0.mlp.gate_proj": {
+      "js_divergence": 0.999823,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.0.mlp.up_proj": {
+      "js_divergence": 0.67912,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.0.mlp.down_proj": {
+      "js_divergence": 0.908023,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.1.self_attn.q_proj": {
+      "js_divergence": 0.874347,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.1.self_attn.k_proj": {
+      "js_divergence": 0.681453,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.1.self_attn.v_proj": {
+      "js_divergence": 0.742884,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.1.self_attn.o_proj": {
+      "js_divergence": 0.999545,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.1.mlp.gate_proj": {
+      "js_divergence": 0.999999,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.1.mlp.up_proj": {
+      "js_divergence": 0.561827,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.1.mlp.down_proj": {
+      "js_divergence": 0.999992,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.2.self_attn.q_proj": {
+      "js_divergence": 0.683385,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.2.self_attn.k_proj": {
+      "js_divergence": 0.693867,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.2.self_attn.v_proj": {
+      "js_divergence": 0.798091,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.2.self_attn.o_proj": {
+      "js_divergence": 0.571773,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.2.mlp.gate_proj": {
+      "js_divergence": 0.808095,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.2.mlp.up_proj": {
+      "js_divergence": 0.999998,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.2.mlp.down_proj": {
+      "js_divergence": 0.495078,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.3.self_attn.q_proj": {
+      "js_divergence": 0.543264,
+      "critical": true,
+      "interpretation": "important",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.3.self_attn.k_proj": {
+      "js_divergence": 1.0,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    },
+    "model.text_model.layers.3.self_attn.v_proj": {
+      "js_divergence": 0.840508,
+      "critical": true,
+      "interpretation": "critical",
+      "threshold": 0.1
+    }
+  }
+}
