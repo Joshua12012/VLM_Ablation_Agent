@@ -28,50 +28,42 @@ from tools.merge_report_tool      import merge_analysis_reports
 
 
 load_dotenv()
-# ─────────────────────────────────────────────────────────────────────────────
-# LangSmith tracing
-# ─────────────────────────────────────────────────────────────────────────────
 
 LANGCHAIN_TRACKING = os.getenv("LANGCHAIN_TRACING_V2")
 LANGCHAIN_PROJECT = os.getenv("LANGCHAIN_PROJECT")
 LANGCHAIN_API_KEY = os.getenv("LANGCHAIN_API_KEY")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Build tools
-# ─────────────────────────────────────────────────────────────────────────────
 
+# def build_tools(
+#     model,
+#     forward_fn,       # callable(sample) → runs one forward pass (e.g. get_caption)
+#     embedding_fn,     # callable(sample) → input_embeds tensor [1, seq, hidden]
+#     target_fn,        # callable(sample) → target token index (int)
+#     eval_fn,          # callable(samples, caption_map) → (bleu4, lat_p95)
+#     clean_state,      # {param_name: cpu_tensor} snapshot before any modification
+#     samples,          # list of input samples
+#     caption_map,      # dict: sample_name → list of reference captions
+#     device,
+# ):
 def build_tools(
     model,
-    forward_fn,       # callable(sample) → runs one forward pass (e.g. get_caption)
-    embedding_fn,     # callable(sample) → input_embeds tensor [1, seq, hidden]
-    target_fn,        # callable(sample) → target token index (int)
-    eval_fn,          # callable(samples, caption_map) → (bleu4, lat_p95)
-    clean_state,      # {param_name: cpu_tensor} snapshot before any modification
-    samples,          # list of input samples
-    caption_map,      # dict: sample_name → list of reference captions
+    processor,
+    images,
+    image_dir,
+    embedding_fn,   # still used by captum only
+    target_fn,      # still used by captum only
+    clean_state,
     device,
 ):
-    """
-    Instantiates all 6 analysis tools as separate objects.
-    Each tool is independent — the agent calls them individually.
 
-    Tool  │ Metric          │ What it uniquely measures
-    ──────┼─────────────────┼────────────────────────────────────────────────
-    KL    │ KL divergence   │ Information BITS LOST under weight perturbation
-    JS    │ JS divergence   │ Activation shift under full layer ABLATION
-    Rényi │ Rényi D_α       │ TAIL / outlier fragility + per-layer bit-width
-    Captum│ LayerConductance│ Gradient-based output CONTRIBUTION score
-    NNI   │ Sparsity sweep  │ BLEU-4 quality gate under L1-norm pruning
-    Merge │ —               │ Unifies all JSON reports into one plan
-    """
     return [
-        make_kl_tool(model, forward_fn, samples),
-        make_js_tool(model, forward_fn, samples),
-        make_renyi_tool(model, forward_fn, samples),
-        make_conductance_tool(model, embedding_fn, target_fn, samples, device=str(device)),
-        make_sparsity_tool(model, eval_fn, clean_state, samples, caption_map, device),
-        merge_analysis_reports,    # stateless, no factory needed
+        make_kl_tool(model, processor, images, image_dir),
+        make_js_tool(model, processor, images, image_dir),
+        make_renyi_tool(model, processor, images, image_dir),
+        make_conductance_tool(model, embedding_fn, target_fn, images, device=str(device)),
+        make_sparsity_tool(model, processor, images, image_dir, clean_state, device),
+        merge_analysis_reports,
     ]
 
 
@@ -173,41 +165,5 @@ def create_ablation_agent(tools: list):
     prompt=SystemMessage(content=SYSTEM_PROMPT),   # ← state_modifier renamed to prompt in newer LangGraph
     )
 
+
     return agent
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Entrypoint
-# ─────────────────────────────────────────────────────────────────────────────
-
-if __name__ == "__main__":
-
-    # 1. Load model — see model_loader.py
-    # from model_loader import load_model
-    # model, processor = load_model()
-
-    # 2. Define callables
-    # forward_fn   = lambda sample: get_caption(sample)
-    # embedding_fn = lambda sample: model.get_input_embeddings()(tokenize(sample))
-    # target_fn    = lambda sample: tokenizer(ground_truth(sample))["input_ids"][0][0]
-    # eval_fn      = eval_bleu
-
-    # 3. Snapshot clean weights once
-    # clean_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
-    # device      = next(model.parameters()).device
-
-    # 4. Build + run
-    # tools  = build_tools(model, forward_fn, embedding_fn, target_fn,
-    #                      eval_fn, clean_state, images, caption_map, device)
-    # agent  = create_ablation_agent(tools)
-    # config = {"configurable": {"thread_id": "run-1"}}
-    # result = agent.invoke(
-    #     {"messages": [("user",
-    #         f"Run full sensitivity analysis on: {linear_layers[:12]}. "
-    #         f"KL threshold 0.05, JS threshold 0.1, Rényi tail threshold 0.5."
-    #     )]},
-    #     config=config,
-    # )
-    # print(result["messages"][-1].content)
-
-    print("Agent ready. Uncomment the run block and plug in your model objects.")

@@ -2,97 +2,141 @@
 Tool: js_divergence_tool.py
 
 WHAT JS DIVERGENCE MEASURES HERE:
-    JS(P_baseline || P_ablated) — symmetric, bounded comparison between
-    the FULL model's activation distribution and an ABLATED version.
+    JS(P || Q) where:
+        P = output probability distribution with original weights   (baseline)
+        Q = output probability distribution with layer ZEROED OUT   (ablated)
 
-    "Ablated" means the layer is zeroed out entirely (not just perturbed).
-    This simulates what happens if the layer is removed/skipped.
+    JS is symmetric and bounded [0, 1].
+    Ablation (zeroing the layer) is the correct test for JS because:
+    - KL diverges to infinity when Q has zeros — JS never does
+    - Zeroing = most extreme possible change to a layer
+    - JS measures how much the output distribution collapses when layer is removed
 
-    JS divergence is the CORRECT metric for this comparison because:
-      1. It is SYMMETRIC: JS(P||Q) = JS(Q||P). No arbitrary choice of reference.
-      2. It is BOUNDED: always in [0, 1] (using log base 2).
-         0 = identical distributions, 1 = maximally different.
-      3. It is the SQUARE of the Jensen-Shannon distance, a true metric.
-         This means JS scores are directly comparable across layers and models.
-      4. It does NOT blow up when distributions have non-overlapping support
-         (unlike KL which → ∞ in that case). This is critical for ablation
-         where zeroing a layer can create entirely disjoint activation spaces.
-
-    KL divergence would give ∞ for many ablated layers — JS never does.
-    This is why JS is the only correct choice for ablation comparison.
-
-PROTOCOL:
-    Baseline pass  → capture layer activations with full weights
-    Ablated pass   → zero out this layer's weight matrix entirely, re-run
-    Compute JS(baseline_dist, ablated_dist)
-    Restore weights
-
-References:
-- Lin (1991) "Divergence measures based on the Shannon entropy"
-  https://ieeexplore.ieee.org/document/61115
-- https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html
-- https://python.langchain.com/docs/how_to/custom_tools/
+    High JS = layer is critical, removing it destroys the output.
+    Low JS  = layer is dispensable, output survives without it.
 """
 
-import gc
 import numpy as np
+import torch
+import torch.nn.functional as F
 import json
 from scipy.spatial.distance import jensenshannon
 from langchain.tools import tool
 from pydantic import BaseModel, Field
 from typing import List
-from tools.capture_utils import fast_capture
- 
- 
-def _to_prob(arr, bins=64):
-    hist, _ = np.histogram(arr, bins=bins, density=True)
-    hist = np.clip(hist, 1e-12, None)
-    return hist / hist.sum()
- 
-def _js_bounded(p, q):
-    return float(jensenshannon(_to_prob(p), _to_prob(q), base=2) ** 2)
- 
- 
+
+
+
+# if p=q then JS=0, if p and q are vert different then js =1
+def _js(P, Q):
+    eps = 1e-12
+    P   = np.clip(P, eps, 1)
+    Q   = np.clip(Q, eps, 1)
+    return float(jensenshannon(P, Q, base=2))   # already in [0,1], no squaring needed
+
+# reduces the (1, seq_len, vocab_size) -> (mean of vocab)
+def _get_output_probs(model, inputs):
+    """One forward pass → output probability distribution over vocab [vocab_size]."""
+    with torch.no_grad():
+        outputs = model(**inputs)
+    logits = outputs.logits                 # [1, seq_len, vocab]
+    probs  = F.softmax(logits, dim=-1)      # → probabilities
+    probs  = probs.mean(dim=1).squeeze(0)   # avg over seq → [vocab]
+    return probs.cpu().float().numpy()
+
+
+
 class JSInput(BaseModel):
     layer_names:  List[str] = Field(description="Layer names to ablate")
     n_samples:    int       = Field(default=1)
     js_threshold: float     = Field(default=0.1)
     output_path:  str       = Field(default="js_divergence_report.json")
- 
- 
-def make_js_tool(model, forward_fn, samples):
- 
+
+
+
+def make_js_tool(model, processor, images, image_dir):
+
+
+    def _build_inputs(image_name):
+        from PIL import Image as PILImage
+        import os
+
+        model_device = next(model.parameters()).device
+        target_dtype = model.model.text_model.layers[0].self_attn.q_proj.weight.dtype
+
+        image  = PILImage.open(os.path.join(image_dir, image_name)).convert("RGB")
+        prompt = processor.apply_chat_template(
+            [{"role": "user", "content": [
+                {"type": "image"},
+                {"type": "text", "text": "Describe this image in one small sentence."}
+            ]}],
+            add_generation_prompt=True
+        )
+        inputs = processor(text=prompt, images=[image], return_tensors="pt")
+        return {
+            k: v.to(device=model_device, dtype=target_dtype) if v.is_floating_point()
+               else v.to(model_device)
+            for k, v in inputs.items()
+        }
+
     @tool("js_divergence_ablation", args_schema=JSInput)
     def js_divergence_ablation(
-        layer_names, n_samples=1,
-        js_threshold=0.1, output_path="js_divergence_report.json"
+        layer_names,
+        n_samples    = 1,
+        js_threshold = 0.1,
+        output_path  = "js_divergence_report.json"
     ) -> str:
-        """JS divergence — distribution shift when layer weights are zeroed."""
+    
+
         model.eval()
-        log = {}
- 
-        print(f"[js] Capturing weight distributions for {len(layer_names)} layers...")
-        baseline = fast_capture(model, forward_fn, samples, layer_names, n_samples)
-        print(f"[js] Got {len(baseline)} layers. Scoring...")
- 
+        module_dict = dict(model.named_modules())
+        log         = {}
+        eval_images = images[:n_samples]
+
+        print(f"[js] Building inputs for {len(eval_images)} image(s)...")
+        all_inputs = [_build_inputs(img) for img in eval_images]
+        print(f"[js] Inputs ready. Scoring {len(layer_names)} layers...")
+
         for i, name in enumerate(layer_names):
             print(f"[js] {i+1}/{len(layer_names)} {name}")
- 
-            if name not in baseline:
-                print(f"  [SKIP]")
+
+            if name not in module_dict:
+                print(f"  [SKIP] not in model")
                 continue
- 
-            w       = baseline[name]
-            ablated = np.zeros_like(w)     # zeroed weights = ablation
- 
-            js       = _js_bounded(w, ablated)
+
+            m = module_dict[name]
+            if not hasattr(m, "weight") or m.weight is None:
+                print(f"  [SKIP] no weight")
+                continue
+
+            # baseline probabilities
+            baseline_probs = [_get_output_probs(model, inp) for inp in all_inputs]
+
+            # zero out the weights
+            original = m.weight.data.clone()
+            m.weight.data.zero_()
+
+            # ablated probs
+            ablated_probs = [_get_output_probs(model, inp) for inp in all_inputs]
+
+            # restore the weights after capturing ablated probs
+            m.weight.data.copy_(original)
+
+            # avg js over all samples
+            js= float(np.mean([
+                _js(p, q)
+                for p, q in zip(baseline_probs, ablated_probs) # used to pair both the probs lists
+            ]))
+
             critical = js > js_threshold
+            
             interp   = (
-                "dispensable" if js < 0.1 else
-                "moderate"    if js < 0.4 else
-                "important"   if js < 0.7 else
+                "dispensable" if js < 0.3 else
+                "moderate"    if js < 0.6 else
+                "important"   if js < 0.8 else
                 "critical"
             )
+
             log[name] = {
                 "js_divergence":  round(js, 6),
                 "critical":       critical,
@@ -100,16 +144,17 @@ def make_js_tool(model, forward_fn, samples):
                 "threshold":      js_threshold,
             }
             print(f"  JS={js:.5f} | {interp}")
- 
-        ranked      = sorted(log.items(), key=lambda x: x[1]["js_divergence"], reverse=True)
+
+        # ── Classify and save ─────────────────────────────────────────
         dispensable = [k for k, v in log.items() if v["interpretation"] == "dispensable"]
         moderate    = [k for k, v in log.items() if v["interpretation"] == "moderate"]
         important   = [k for k, v in log.items() if v["interpretation"] == "important"]
         critical    = [k for k, v in log.items() if v["interpretation"] == "critical"]
- 
+        ranked      = sorted(log.items(), key=lambda x: x[1]["js_divergence"], reverse=True)
+
         report = {
-            "method":             "js_divergence_weight_ablation",
-            "unit":               "js_divergence [0,1]",
+            "method":             "js_divergence_output_ablation",
+            "unit":               "js_distance [0,1]",
             "js_threshold":       js_threshold,
             "dispensable_count":  len(dispensable),
             "moderate_count":     len(moderate),
@@ -124,7 +169,7 @@ def make_js_tool(model, forward_fn, samples):
         }
         with open(output_path, "w") as f:
             json.dump(report, f, indent=2)
- 
+
         top = f"{ranked[0][0]} (JS={ranked[0][1]['js_divergence']:.5f})" if ranked else "none"
         return (
             f"JS done. Dispensable={len(dispensable)} Moderate={len(moderate)} "
@@ -132,5 +177,5 @@ def make_js_tool(model, forward_fn, samples):
             f"Most critical: {top}\n"
             f"Saved: {output_path}"
         )
- 
+
     return js_divergence_ablation

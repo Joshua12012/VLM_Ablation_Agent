@@ -22,7 +22,7 @@ MODEL_ID      = r"HuggingFaceTB/SmolVLM-Instruct"
 BASELINE_PATH = r"data/baseline.json"
 IMAGE_DIR     = r"data/flickr30k_images_dataset/flickr30k_images"
 CAPTIONS_CSV  = r"data/flickr30k_images_dataset/results.csv"
-EVAL_LIMIT    = 4
+EVAL_LIMIT    = 10
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
@@ -31,6 +31,7 @@ class AgentContext:
     model:         torch.nn.Module
     processor:     object
     device:        str
+    IMAGE_DIR:     str
     images:        List[str]
     caption_map:   Dict[str, List[str]]
     linear_layers: List[str]
@@ -43,11 +44,9 @@ class AgentContext:
     BLEU_FLOOR:    float
     LAT_CEIL:      float
 
-
 def build_context() -> AgentContext:
 
-    # ── Cell 1: model loading (your exact code) ───────────────────────
-# ── Cell 1: save on first run, load from disk every time after ────
+    #model loading
     LOCAL_MODEL_DIR = "./smolvlm_local"   # ← stored here on your PC
 
     if os.path.isdir(LOCAL_MODEL_DIR) and os.listdir(LOCAL_MODEL_DIR):
@@ -57,8 +56,9 @@ def build_context() -> AgentContext:
         model = AutoModelForImageTextToText.from_pretrained(
             LOCAL_MODEL_DIR,
             torch_dtype=torch.float16,
-            low_cpu_mem_usage=True,   # loads one layer at a time → less RAM spike
+            # low_cpu_mem_usage=True,   # loads one layer at a time → less RAM spike
         )
+        model = model.to(DEVICE)
     else:
         # First run only — download and save to disk
         print(f"[setup] First run: downloading {MODEL_ID} ...")
@@ -66,9 +66,10 @@ def build_context() -> AgentContext:
         model = AutoModelForImageTextToText.from_pretrained(
             MODEL_ID,
             torch_dtype=torch.float16,
-            low_cpu_mem_usage=True,
+            # low_cpu_mem_usage=True,
         )
         print(f"[setup] Saving to {LOCAL_MODEL_DIR} ...")
+        model = model.to(DEVICE)
         model.save_pretrained(LOCAL_MODEL_DIR)
         processor.save_pretrained(LOCAL_MODEL_DIR)
         print(f"[setup] Saved.")
@@ -78,13 +79,13 @@ def build_context() -> AgentContext:
         torch.cuda.reset_peak_memory_stats()
     print(f"[setup] Model ready | dtype: {next(model.parameters()).dtype}")
 
-    # ── Cell 2: baseline loading (your exact code) ────────────────────
+    #baseline loading
     with open(BASELINE_PATH,'r') as f:
         baseline = json.load(f)
     BLEU_FLOOR = baseline["bleu4_floor"]
     LAT_CEIL   = baseline["lat_ceiling"]
 
-    # ── Cell 3: dataset loading (your exact code) ─────────────────────
+    #dataset loading
     df = pd.read_csv(CAPTIONS_CSV, sep="|", header=0)
     df.columns       = [c.strip() for c in df.columns]
     df["image_name"] = df["image_name"].str.strip()
@@ -96,7 +97,7 @@ def build_context() -> AgentContext:
     ][:EVAL_LIMIT]
     print(f"Images loaded: {len(images)}")
 
-    # ── Cell 4: get_caption (your exact code) ─────────────────────────
+    #get_caption
     def get_caption(image_path: str) -> Tuple[str, float]:
         image = Image.open(image_path).convert("RGB")
         prompt = processor.apply_chat_template(
@@ -132,7 +133,7 @@ def build_context() -> AgentContext:
         ).strip()
         return caption, latency
 
-    # ── Cell 5: eval_bleu (your exact code) ──────────────────────────
+    #Cell 5: eval_bleu
     def eval_bleu(images: List[str], caption_map: Dict) -> Tuple[float, float]:
         smoother = SmoothingFunction().method1
         scores, latencies = [], []
@@ -147,7 +148,7 @@ def build_context() -> AgentContext:
         lat_p95 = sorted(latencies)[int(len(latencies) * 0.95)]
         return bleu4, lat_p95
 
-    # ── Cell 6: linear_layers (your exact code) ───────────────────────
+    # get linear_layers
     linear_layers = [
         "model.text_model." + name
         for name, module in model.model.text_model.named_modules()
@@ -155,14 +156,9 @@ def build_context() -> AgentContext:
     ]
     print(f"Total decoder linear layers: {len(linear_layers)}")
 
-    # ── Extra: 3 new bridge functions the agent tools need ────────────
-    # These are thin wrappers — they just adapt your existing functions
-    # to the signatures the tools expect. No logic changes.
-
     clean_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
 
     def forward_fn(image_name: str):
-        """Runs one forward pass. Tools call this per sample."""
         get_caption(os.path.join(IMAGE_DIR, image_name))
 
     def embedding_fn(image_name: str) -> torch.Tensor:
@@ -187,16 +183,15 @@ def build_context() -> AgentContext:
         return embeds  # [1, seq_len, hidden_dim]
 
     def target_fn(image_name: str) -> int:
-        """Returns first token of first reference caption. Used by Captum."""
         tokens = processor.tokenizer(caption_map[image_name][0], return_tensors="pt")
         return int(tokens["input_ids"][0][0].item())
 
     def eval_fn(image_names: List[str], cap_map: Dict) -> Tuple[float, float]:
-        """Direct wrapper around your eval_bleu."""
         return eval_bleu(image_names, cap_map)
 
     return AgentContext(
         model=model, processor=processor, device=DEVICE,
+        IMAGE_DIR=IMAGE_DIR,
         images=images, caption_map=caption_map,
         linear_layers=linear_layers, baseline=baseline,
         clean_state=clean_state,

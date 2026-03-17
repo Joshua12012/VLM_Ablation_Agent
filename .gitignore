@@ -212,3 +212,7 @@ agents/planar-agent/kl_divergence_report.json
 agents/planar-agent/renyi_divergence_report.json
 agents/planar-agent/sparsity_sensitivity_report.json
 agents/planar-agent/unified_compression_report.json
+
+
+agents/planar-agent/data/flickr30k_images_dataset/
+agents/planar-agent/tools/__pycache__

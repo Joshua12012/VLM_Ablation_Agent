@@ -1,101 +1,5 @@
-# """
-# run.py
-# ──────
-# The only file you execute. Does 4 things:
-#   1. Loads everything from setup.py
-#   2. Builds the tools and agent
-#   3. Sends the analysis request
-#   4. Streams steps live so you can see what the agent is doing
-
-# Run with:
-#     export GROQ_API_KEY="gsk_..."
-#     export LANGCHAIN_API_KEY="ls_..."   # for LangSmith tracing (free)
-#     python run.py
-# """
-
-# import os
-# import json
-# from setup import build_context
-# from planner import build_tools, create_ablation_agent
-
-# # ── 1. Load everything ────────────────────────────────────────────────────────
-# ctx = build_context()
-
-# # ── 2. Pick layers to analyse (change slice as needed) ───────────────────────
-# target_layers = ctx.linear_layers[:12]
-
-# # ── 3. Build tools + agent ───────────────────────────────────────────────────
-# tools = build_tools(
-#     model        = ctx.model,
-#     forward_fn   = ctx.forward_fn,
-#     embedding_fn = ctx.embedding_fn,
-#     target_fn    = ctx.target_fn,
-#     eval_fn      = ctx.eval_fn,
-#     clean_state  = ctx.clean_state,
-#     samples      = ctx.images,
-#     caption_map  = ctx.caption_map,
-#     device       = ctx.device,
-# )
-# agent = create_ablation_agent(tools)
-
-# # ── 4. Run and stream steps ───────────────────────────────────────────────────
-# config = {"configurable": {"thread_id": "run-1"}}
-
-# message = f"""
-# Run full sensitivity analysis on: {target_layers}
-# KL threshold: 0.05 bits
-# JS threshold: 0.1
-# Rényi tail threshold: 0.5
-# Baseline BLEU-4: {ctx.baseline['bleu4_floor']}
-# Save all reports to current directory.
-# """
-
-# print("\n── AGENT RUNNING ────────────────────────────────────────────────")
-
-# for step in agent.stream(
-#     {"messages": [("user", message)]},
-#     config=config,
-#     stream_mode="values",
-# ):
-#     last = step.get("messages", [])[-1] if step.get("messages") else None
-#     if last is None:
-#         continue
-
-#     # Tool call — agent chose a tool
-#     if hasattr(last, "tool_calls") and last.tool_calls:
-#         for tc in last.tool_calls:
-#             print(f"\n TOOL CALL : {tc['name']}")
-#             args = {k: v for k, v in tc["args"].items() if k != "layer_names"}
-#             print(f"  args      : {args}")
-#             layers = tc["args"].get("layer_names", [])
-#             print(f"  layers    : {layers[:2]}{'...' if len(layers) > 2 else ''}")
-
-#     # Tool result — what came back
-#     elif hasattr(last, "name") and last.name:
-#         print(f"\n TOOL RESULT : {last.name}")
-#         print(f"  {str(last.content)[:300]}")
-
-#     # Final answer
-#     elif hasattr(last, "content") and isinstance(last.content, str) and last.content.strip():
-#         if not hasattr(last, "tool_calls"):
-#             print(f"\n── FINAL ANSWER ─────────────────────────────────────────────")
-#             print(last.content)
-
-# # ── 5. Print saved report summaries ──────────────────────────────────────────
-# print("\n── SAVED REPORTS ────────────────────────────────────────────────")
-# for fname in ["kl_divergence_report.json", "js_divergence_report.json",
-#               "renyi_divergence_report.json", "unified_compression_report.json"]:
-#     if os.path.exists(fname):
-#         with open(fname) as f:
-#             d = json.load(f)
-#         print(f"\n{fname}")
-#         for k, v in d.items():
-#             if not isinstance(v, (dict, list)):
-#                 print(f"  {k}: {v}")
 
 
-
-# new run.py file
 """
 run.py
 ──────
@@ -120,12 +24,11 @@ from tools.captum_conductance_tool import make_conductance_tool
 from tools.nni_sparsity_tool      import make_sparsity_tool
 from tools.merge_report_tool     import merge_analysis_reports
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Config
 # ─────────────────────────────────────────────────────────────────────────────
 
-N_LAYERS        = 24
+N_LAYERS        = 12
 KL_THRESHOLD    = 0.05
 JS_THRESHOLD    = 0.1
 RENYI_THRESHOLD = 0.5
@@ -142,12 +45,6 @@ MERGED_PATH      = os.path.join(SAVE_DIR, "unified_compression_report.json")
 # ─────────────────────────────────────────────────────────────────────────────
 # Step 1: Setup
 # ─────────────────────────────────────────────────────────────────────────────
-# ADD this right after ctx = build_context()
-import psutil
-ram = psutil.virtual_memory()
-print(f"Available RAM: {ram.available / 1e9:.1f} GB / {ram.total / 1e9:.1f} GB total")
-print(f"RAM used by process so far: {ram.used / 1e9:.1f} GB")
-
 
 print("=" * 60)
 print("  ABLATION AGENT — STARTUP")
@@ -171,11 +68,11 @@ print("=" * 60)
 
 # ── Tool 1: KL divergence ─────────────────────────────────────────────────────
 print("\n[1/5] KL Divergence — information bits lost under perturbation...")
-kl_tool   = make_kl_tool(ctx.model, ctx.forward_fn, ctx.images)
+kl_tool   = make_kl_tool(ctx.model, ctx.processor, ctx.images, ctx.IMAGE_DIR)
 kl_result = kl_tool.invoke({
     "layer_names":    target_layers,
     "noise_scale":    0.01,
-    "n_samples":      len(ctx.images),
+    "n_samples":      1,
     "bits_threshold": KL_THRESHOLD,
     "output_path":    KL_PATH,
 })
@@ -185,10 +82,10 @@ print(f"  ✓ Saved: {KL_PATH}")
 
 # ── Tool 2: JS divergence ─────────────────────────────────────────────────────
 print("\n[2/5] JS Divergence — ablation impact (layer zeroed out)...")
-js_tool   = make_js_tool(ctx.model, ctx.forward_fn, ctx.images)
+js_tool   = make_js_tool(ctx.model, ctx.processor, ctx.images, ctx.IMAGE_DIR)
 js_result = js_tool.invoke({
     "layer_names":  target_layers,
-    "n_samples":    len(ctx.images),
+    "n_samples":    1,
     "js_threshold": JS_THRESHOLD,
     "output_path":  JS_PATH,
 })
@@ -198,11 +95,14 @@ print(f"  ✓ Saved: {JS_PATH}")
 
 # ── Tool 3: Rényi divergence ──────────────────────────────────────────────────
 print("\n[3/5] Rényi Divergence — tail and outlier fragility profile...")
-renyi_tool   = make_renyi_tool(ctx.model, ctx.forward_fn, ctx.images)
+renyi_tool   = make_renyi_tool(
+    ctx.model, ctx.processor,          # model loaded ONCE — not reloaded per call
+    ctx.images, ctx.IMAGE_DIR          # images + dir passed directly
+)
 renyi_result = renyi_tool.invoke({
     "layer_names":    target_layers,
     "noise_scale":    0.01,
-    "n_samples":      len(ctx.images),
+    "n_samples":      1,               # 1 forward pass baseline + 1 perturbed per layer
     "alpha_values":   [0.5, 1.0, 2.0, 5.0],
     "tail_threshold": RENYI_THRESHOLD,
     "output_path":    RENYI_PATH,
@@ -229,17 +129,19 @@ assert os.path.exists(CONDUCTANCE_PATH), "Conductance report not written — abo
 print(f"  ✓ Saved: {CONDUCTANCE_PATH}")
 
 # ── Tool 5: NNI sparsity sweep ────────────────────────────────────────────────
-print("\n[5/5] NNI Sparsity Sweep — BLEU-4 quality gate under L1 pruning...")
+print("\n[5/5] NNI Sparsity Sweep — output JS distance under L1 pruning...")
 sparsity_tool   = make_sparsity_tool(
-    ctx.model, ctx.eval_fn, ctx.clean_state,
-    ctx.images, ctx.caption_map, ctx.device
+    ctx.model, ctx.processor,
+    ctx.images, ctx.IMAGE_DIR,
+    ctx.clean_state, ctx.device
 )
 sparsity_result = sparsity_tool.invoke({
     "layer_names":     target_layers,
     "sparsity_levels": [0.1, 0.3, 0.5],
-    "batch_size":      6,
+    "n_samples":       1,
+    "js_threshold":    0.1,
     "bleu_floor":      ctx.BLEU_FLOOR,
-    "n_eval_samples":  len(ctx.images),
+    "n_eval_samples":  1,
     "output_path":     SPARSITY_PATH,
 })
 print(sparsity_result)
@@ -274,15 +176,25 @@ print("=" * 60)
 with open(MERGED_PATH) as f:
     merged = json.load(f)
 
+# tools = build_tools(
+#     model        = ctx.model,
+#     forward_fn   = ctx.forward_fn,
+#     embedding_fn = ctx.embedding_fn,
+#     target_fn    = ctx.target_fn,
+#     eval_fn      = ctx.eval_fn,
+#     clean_state  = ctx.clean_state,
+#     samples      = ctx.images,
+#     caption_map  = ctx.caption_map,
+#     device       = ctx.device,
+# )
 tools = build_tools(
     model        = ctx.model,
-    forward_fn   = ctx.forward_fn,
-    embedding_fn = ctx.embedding_fn,
-    target_fn    = ctx.target_fn,
-    eval_fn      = ctx.eval_fn,
+    processor    = ctx.processor,
+    images       = ctx.images,
+    image_dir    = ctx.IMAGE_DIR,
+    embedding_fn = ctx.embedding_fn,   # captum still needs this
+    target_fn    = ctx.target_fn,      # captum still needs this
     clean_state  = ctx.clean_state,
-    samples      = ctx.images,
-    caption_map  = ctx.caption_map,
     device       = ctx.device,
 )
 agent = create_ablation_agent(tools)
